@@ -1,10 +1,20 @@
 module Easytest
   class Runner
     def run
+      cases_by_file = cases.group_by(&:file)
+      cases_by_file.each do |file, cases_per_file|
+        cases_per_file.map(&:name).tally.each do |name, count|
+          if count > 1
+            $stderr.puts Rainbow("Duplicate test name #{name.inspect} in #{file}").red
+            return false
+          end
+        end
+      end
+
       include_only_case = cases.any?(&:only?)
       hooks_by_file = hooks.group_by(&:file)
 
-      cases.group_by(&:file).each do |file, cases_per_file|
+      cases_by_file.each do |file, cases_per_file|
         self.file_count += 1
 
         hooks = hooks_by_file.fetch(file, [])

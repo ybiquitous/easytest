@@ -146,3 +146,32 @@ ensure
   File.unlink(stdout) if stdout
   File.unlink(stderr) if stderr
 end
+
+test "reject duplicate names in a test file" do
+  stdout, stderr, status, file = run_with(file: "fixtures/duplicate_test_names.rb")
+  expect(stdout).to_eq ""
+  expect(stderr).to_eq "Duplicate test name \"duplicate\" in #{file}\n"
+  expect(status).to_eq 1
+end
+
+test "allow the same test name in different files" do
+  files = Array.new(2) do
+    file = Tempfile.create(["easytest_duplicate_", "_test.rb"], __dir__)
+    file.write(<<~RUBY)
+      require "test_helper"
+      extend Easytest::DSL
+      test "same name" do
+        expect(1).to_eq 1
+      end
+    RUBY
+    file.close
+    file
+  end
+
+  stdout, stderr, status = run("easytest #{files.map(&:path).join(' ')}")
+  expect(stdout).to_include "2 passed, 2 total (2 files)"
+  expect(stderr).to_eq ""
+  expect(status).to_eq 0
+ensure
+  files&.each { |file| File.unlink(file.path) }
+end

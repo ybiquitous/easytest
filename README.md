@@ -77,6 +77,8 @@ Time:   0.00077 seconds
 
 The test now passes! 🎉
 
+Test names must be unique within each test file. Duplicate names in the same file fail the run before test cases execute; different files may use the same name.
+
 ### Hooks
 
 You can add hooks called `before` and `after` to each test case:
